@@ -1,0 +1,21 @@
+# 11. Risks and technical debt
+
+This section lists the real gaps found in the repository, highest priority first. No item is a security finding about the running code, because nothing runs on a server.
+
+| ID | Risk or debt | Evidence | Impact | Suggested mitigation |
+|----|--------------|----------|--------|----------------------|
+| R-04 | No automated tests. | No test file, test runner or CI workflow in the repository. `Test Folder/` is a scratch folder, not a test suite. | High: a change to a script can change its output without anyone noticing. | Add tests that check the printed results of each script. |
+| R-02 | No dependency file and no pinned versions. | Setup installs pandas only. The plot scripts also need matplotlib. `Clean Data/WrongFormat.py` uses a `format` option of `to_datetime` that needs a recent pandas (inferred). | High: a new pandas release can change the output or break a script. | Add a dependency file that lists pandas and matplotlib with versions. |
+| R-03 | Relative paths make the scripts depend on the current folder. | Scripts open `data.csv` without a folder path. Running from the repository root fails for most scripts. | Medium: a learner who runs from the wrong folder gets an error. | Build paths from the script location, for example with the standard `pathlib` module. |
+| R-11 | Missing licence file. | No licence file was found at the repository root. | Medium: readers cannot tell how they may reuse the lessons. | Add a licence file chosen by the maintainers. |
+| R-01 | README describes folders that do not exist. | `README.md` lists a notes folder, an examples folder, an exercises folder and a mini-projects folder. None of them is in the repository. | Medium: learners look for content that is not there. | Update the README to the real layout, or add the folders with their content. |
+| R-08 | Plot behaviour depends on the environment. | `Test Folder/plot_demo.py` does not set the Agg backend. `plt.show()` can open a window or block. | Medium: the plot demo can fail on a machine without a display. | Set the Agg backend in every plot script, or remove `plt.show()`. |
+| R-05 | Practice solutions are not checked. | The 15 solutions in `PANDAS_LEETCODE_PRACTICE.md` have never been run by a test. | Medium: a wrong solution would be learned as correct. | Run each solution against its sample input in a test. |
+| R-09 | Git ignores only `node_modules`. | `.gitignore` lists only `node_modules`. The README setup creates `.venv`, and the scripts write PNG files. | Medium: a virtual environment or generated images could be committed by mistake. | Add `.venv` and generated PNG files to `.gitignore`. |
+| R-07 | Duplicate sample data. | Several `data.csv` files in the topic folders have the same content or nearly the same content. | Low: a copy can change in one folder and not in another. | Keep this on purpose if each lesson must stand alone (see [ADR-0004](../04-adr/0004-ship-sample-data-per-topic-folder.md)), or move the shared copy to one folder. |
+| R-06 | Duplicate script. | `Plotting/plot.py` and `Test Folder/main.py` are identical. | Low: a fix in one copy is missed in the other. | Keep one copy and link to it from the other folder. |
+| R-10 | Naming typo in a script file. | `Clean Data/RevovingDuplicates.py` should probably be named `RemovingDuplicates.py`. | Low: the name is harder to find and read. | Rename the file and update any link to it in the same change. |
+| R-12 | Unused sample file. | `Test Folder/data.json` is not read by any script. | Low: it suggests a lesson that does not exist. | Remove it, or add a script that uses it. |
+| R-13 | Removed non-lesson files in the history. | Commit `731eb50` removed VS Code settings and task files, a module named `net.py` and font files from `Introduction/Red CSV and DataFrame/utils/`, and changed `.gitignore`. No current script uses network code (read from the current files). | Low for the lessons, but a reviewer must check new files for code that is not a lesson. | Review new files in a change for network or shell code before merging. Keep editor task files out of the repository. |
+
+**Evidence:** `README.md`, `.gitignore`, `Clean Data/WrongFormat.py`, `Test Folder/plot_demo.py`, `Test Folder/data.json`, `PANDAS_LEETCODE_PRACTICE.md`, git history (commit `731eb50`).
